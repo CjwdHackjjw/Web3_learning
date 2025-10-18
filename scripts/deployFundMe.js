@@ -6,6 +6,7 @@ const { ethers } = require("hardhat")
 
 async function main() {
     // create factory 
+    console.log("当前部署的网络 chainId:", hre.network.config.chainId);
     const fundMeFactory = await ethers.getContractFactory("FundMe")
     console.log("contract deploying")
     // deploy contract from factory
@@ -14,13 +15,13 @@ async function main() {
     console.log(`contract has been deployed successfully, contract address is ${fundMe.target}`);
 
     // // verify fundme
-    // if(hre.network.config.chainId == 11155111 && process.env.ETHERSCAN_API_KEY) {
-    //     console.log("Waiting for 5 confirmations")
-    //     await fundMe.deploymentTransaction().wait(5) 
-    //     await verifyFundMe(fundMe.target, [300])
-    // } else {
-    //     console.log("verification skipped..")
-    // }
+    if(hre.network.config.chainId == 11155111 && process.env.ETHERSCAN_API_KEY) {
+        console.log("Waiting for 5 confirmations")
+        await fundMe.deploymentTransaction().wait(5) 
+        await verifyFundMe(fundMe.target, [300])
+    } else {
+        console.log("verification skipped..")
+    }
 
     // // init 2 accounts
     // const [firstAccount, secondAccount] = await ethers.getSigners()
@@ -51,12 +52,12 @@ async function main() {
     
 }
 
-// async function verifyFundMe(fundMeAddr, args) {
-//     await hre.run("verify:verify", {
-//         address: fundMeAddr,
-//         constructorArguments: args,
-//       });
-// }
+async function verifyFundMe(fundMeAddr, args) {
+    await hre.run("verify:verify", {
+        address: fundMeAddr,
+        constructorArguments: args,
+      });
+}
 
 
 main().then().catch((error) => {
